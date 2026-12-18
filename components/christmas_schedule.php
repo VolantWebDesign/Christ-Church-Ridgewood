@@ -1,9 +1,9 @@
-    <!-- Christmas 2025 -->
+    <!-- Christmas 2026 -->
     <div class="row">
             <div class="col-md-12">
                 <div class="card border-danger">
                     <div class="card-header" align="center">
-                        <h3 class="card-title" style="color: #294515;">Christmas at Christ Church, 2025</h3>
+                        <h3 class="card-title" style="color: #294515;">Christmas at Christ Church, 2026</h3>
                     </div>
                     <div class="card-body" >
 
@@ -28,7 +28,7 @@
                               </table>
                               <hr/> -->
 
-                                <h3 style="color: #294515;">December 24, Christmas Eve</h3>
+                                <h3 style="color: #294515;">Thursday, December 24, Christmas Eve</h3>
                                 <table class="table table-striped">
                                 <tbody>
                                   <tr>
@@ -50,7 +50,7 @@
                               </table>
                               <hr>
 
-                              <h3 style="color: #294515;">December 25, Christmas Day</h3>
+                              <h3 style="color: #294515;">Friday, December 25, Christmas Day</h3>
                             <table class="table table-striped">
                             <tbody>
                               <tr>

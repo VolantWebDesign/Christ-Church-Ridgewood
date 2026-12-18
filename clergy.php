@@ -259,24 +259,14 @@
 		</div>
 		<h4>The members of the vestry are:</h4>
 		<div class="row">
-			<!-- <div class="col-md-2 col-sm-4 col-xs-4">
-				<div align="center">
-					<hr><img src="images/vestry/lucy_d.jpg" class="img-fluid rounded-circle"/><br>Lucy DiMaulo<br>Warden<br>
-				</div>
-			</div> -->
-			<!-- <div class="col-md-2 col-sm-4 col-xs-6">
-				<div align="center">
-					<hr><img src="images/vestry/nancy_j.jpg" class="img-fluid rounded-circle"/><br>Nancy Jacoby<br>Warden<br>
-				</div>
-			</div> -->
 			<div class="col-md-2 col-sm-4 col-xs-6">
 				<div align="center">
-					<hr><img src="images/vestry/FrankP.jpg" class="img-fluid rounded-circle"/><br>Frank Piraino<br>Warden<br>
+					<hr><img src="images/vestry/LauraD.jpg" class="img-fluid rounded-circle"/><br>Laura D'Alessio<br>Warden<br>
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-4 col-xs-6">
 				<div align="center">
-					<hr><img src="images/vestry/LauraD.jpg" class="img-fluid rounded-circle"/><br>Laura D'Alessio<br>Warden<br>
+					<hr><img src="images/vestry/missing.jpg" class="img-fluid rounded-circle"/><br>Rob Richardi<br>Warden<br>
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-4 col-xs-6">
@@ -291,14 +281,6 @@
 			</div>
 			<div class="col-md-2 col-sm-4 col-xs-6">
 				<div align="center">
-					<hr><img src="images/vestry/Jared.jpg" class="img-fluid rounded-circle"/><br>Jared Auriemma<br>
-				</div>
-			</div>
-		</div>
-
-		<div class="row">
-			<div class="col-md-2 col-sm-4 col-xs-6">
-				<div align="center">
 					<hr><img src="images/vestry/barbara.jpg" class="img-fluid rounded-circle"/><br>Barbara Monahan<br>
 				</div>
 			</div>
@@ -307,11 +289,9 @@
 					<hr><img src="images/vestry/albert.jpg" class="img-fluid rounded-circle"/><br>Albert Pucciarelli<br>
 				</div>
 			</div>
-			<div class="col-md-2 col-sm-4 col-xs-6">
-				<div align="center">
-					<hr><img src="images/vestry/henk.jpeg" class="img-fluid rounded-circle"/><br>Henk Eshuis<br>
-				</div>
-			</div>
+		</div>
+
+		<div class="row">
 			<div class="col-md-2 col-sm-4 col-xs-6">
 				<div align="center">
 					<hr><img src="images/vestry/tad.png" class="img-fluid rounded-circle"/><br>Tad Ahlersmeyer<br>
@@ -320,6 +300,21 @@
 			<div class="col-md-2 col-sm-4 col-xs-6">
 				<div align="center">
 					<hr><img src="images/vestry/tyler-stahl-photo.jpg" class="img-fluid rounded-circle"/><br>Tyler Stahl<br>
+				</div>
+			</div>
+			<div class="col-md-2 col-sm-4 col-xs-6">
+				<div align="center">
+					<hr><img src="images/vestry/lyle_h.jpg" class="img-fluid rounded-circle"/><br>Lyle Hatch<br>
+				</div>
+			</div>
+			<div class="col-md-2 col-sm-4 col-xs-6">
+				<div align="center">
+					<hr><img src="images/vestry/kathy_p.jpg" class="img-fluid rounded-circle"/><br>Kathy Pappas<br>
+				</div>
+			</div>
+			<div class="col-md-2 col-sm-4 col-xs-6">
+				<div align="center">
+					<hr><img src="images/vestry/missing.jpg" class="img-fluid rounded-circle"/><br>Alex Kennedy<br>
 				</div>
 			</div>
 		</div>

@@ -126,7 +126,7 @@
 										To speak to a member of Christ Church's clergy or staff,<br/>call the church office (<a href="tel:+201-652-2350">201-652-2350</a>).
 										</p>
 
-										<img src="images/easter-cross-frontdoor.jpg" alt="Church Front Door with Easter Cross" title="Church Front Door with Easter Cross" class="img-fluid">
+										<img src="images/church-front-wreaths.jpg" alt="Christ Church front doors with Christmas wreaths" title="Christ Church front doors with Christmas wreaths" class="img-fluid">
 										<h3>
 											Christ Church: Growing. Together.
 										</h3>		
@@ -238,6 +238,9 @@
 			</div>
 		</div>
 	
+		<!-- Christmas 2026 -->
+		<?php include "components/christmas_schedule.php"; ?>
+
 		<!-- Stewardship Component -->
 		<?php include "components/stewardship.php"; ?>
 
