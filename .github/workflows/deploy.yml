@@ -1,0 +1,107 @@
+name: Deploy to SiteGround
+
+# Runs on every merge/push to main, and on demand from the Actions tab.
+# Nothing is uploaded until the SITEGROUND_* secrets exist (see docs/DEPLOY.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only: list what would change, upload nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-siteground
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - name: php -l on every PHP file
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null || status=1
+          done < <(git ls-files -z '*.php')
+          exit $status
+
+  deploy:
+    name: Upload to SiteGround
+    needs: lint
+    # Pull requests only get the lint check; deploys come from main.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SG_HOST: ${{ secrets.SITEGROUND_HOST }}
+      SG_USER: ${{ secrets.SITEGROUND_USER }}
+      SG_PORT: ${{ secrets.SITEGROUND_PORT || '18765' }}
+      SG_PATH: ${{ secrets.SITEGROUND_PATH }}
+      SG_KEY: ${{ secrets.SITEGROUND_SSH_KEY }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - name: Check that deploy secrets are set
+        id: gate
+        run: |
+          if [ -z "$SG_HOST" ] || [ -z "$SG_USER" ] || [ -z "$SG_PATH" ] || [ -z "$SG_KEY" ]; then
+            echo "::warning::SiteGround secrets are not set yet, so nothing was deployed. See docs/DEPLOY.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
+
+      - name: Set up SSH key
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SG_KEY" > ~/.ssh/siteground
+          chmod 600 ~/.ssh/siteground
+          ssh-keyscan -p "$SG_PORT" -H "$SG_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/siteground -p "$SG_PORT" -o BatchMode=yes "$SG_USER@$SG_HOST" \
+            "test -d \"$SG_PATH\" && echo 'Connected, site folder found.'" \
+            || { echo "::error::Could not reach $SG_PATH on the server. Check the secrets."; exit 1; }
+
+      - name: Sync files with rsync
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          # --checksum: only files whose content changed are sent.
+          # No --delete: files on the server that aren't in the repo are left alone.
+          # --backup: anything overwritten is copied to www/<domain>/deploy-backups/<date>-<commit>/
+          #           next to public_html (not web-visible) so a bad deploy can be undone by hand.
+          stamp="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          flags="-rlvz --checksum --itemize-changes --exclude-from=.github/deploy-exclude.txt"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN: listing what would change. Nothing is uploaded."
+            flags="$flags --dry-run"
+          else
+            flags="$flags --backup --backup-dir=../deploy-backups/$stamp"
+          fi
+          rsync $flags -e "ssh -i $HOME/.ssh/siteground -p $SG_PORT -o BatchMode=yes" \
+            ./ "$SG_USER@$SG_HOST:$SG_PATH/" | tee rsync.log
+          {
+            echo "### SiteGround deploy ($([ "$DRY_RUN" = "true" ] && echo preview || echo live))"
+            echo '```'
+            grep -E '^[<>c]f' rsync.log | head -200 || echo "No file changes."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/siteground
