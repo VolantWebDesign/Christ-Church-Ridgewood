@@ -1,0 +1,25 @@
+# Files and folders that are never uploaded to SiteGround.
+# One rsync pattern per line. A leading "/" means "only at the site root".
+
+# Git and CI plumbing
+.git/
+.github/
+.gitignore
+.vscode/
+.DS_Store
+
+# Server-only settings. The live server has its own copies with the real
+# database password and PHP settings; never overwrite them from the repo.
+/connect.php
+/admin/connect.php
+/php.ini
+
+# Design sources, tools and notes that don't belong on the web
+/PSDs/
+/Projects/*.psd
+*.psd
+/optimize_images.py
+/database_initial
+/Archive code
+/docs/
+/README.md

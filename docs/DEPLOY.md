@@ -1,0 +1,110 @@
+# Automatic deploys to SiteGround
+
+**What this does:** every time a pull request is merged into `main`, GitHub checks the PHP for syntax errors and then copies the changed files to SiteGround over SSH. No more FileZilla. Think of it as a courier who only carries the boxes that actually changed, and who keeps a copy of anything they replace.
+
+Until you finish the steps below, the workflow runs the PHP check and then stops with a "secrets are not set yet" warning. Nothing is uploaded.
+
+**Time needed:** about 30 minutes.
+
+---
+
+## How it behaves
+
+| Event | What happens |
+|---|---|
+| Pull request opened or updated | PHP syntax check only. Nothing is deployed. |
+| Merge or push to `main` | PHP check, then a live deploy of changed files. |
+| **Actions → Deploy to SiteGround → Run workflow** | Manual run. "Preview only" is ticked by default, so it lists what *would* change and uploads nothing. Untick it to deploy for real. |
+
+Safety rails:
+
+- **Only changed files are sent** (compared by content, not date).
+- **Nothing on the server is ever deleted.** Files that exist only on SiteGround stay put.
+- **Server-only files are never touched:** `connect.php`, `admin/connect.php` and `php.ini`. The repo versions hold local test settings; the live server keeps its own. The full skip list is in `.github/deploy-exclude.txt` (also PSDs, `optimize_images.py`, `docs/`, etc.).
+- **Every overwritten file is backed up** to `www/christchurchridgewood.org/deploy-backups/<date>-<commit>/`, next to `public_html` and not visible on the web. To undo a deploy, copy those files back with File Manager.
+
+---
+
+## Weekend setup checklist
+
+### 1. Make a deploy key on your computer
+
+Use a dedicated key with **no passphrase** (GitHub can't type one). In Terminal:
+
+```bash
+ssh-keygen -t ed25519 -C "github-deploy-christchurch" -f ~/.ssh/ccr_deploy -N ""
+```
+
+That creates two files:
+- `~/.ssh/ccr_deploy` — the **private** key (goes into GitHub, nowhere else)
+- `~/.ssh/ccr_deploy.pub` — the **public** key (goes into SiteGround)
+
+### 2. Add the public key to SiteGround
+
+1. SiteGround → **Websites** → Christ Church → **Site Tools**.
+2. **Devs → SSH Keys Manager**.
+3. Choose **Import**. Name it `github-deploy`, paste the contents of `ccr_deploy.pub` (`cat ~/.ssh/ccr_deploy.pub | pbcopy` on a Mac), and save.
+4. On the same page, open the key's **⋮ menu → SSH Credentials**. Write down:
+   - **Hostname** (looks like `ssh.christchurchridgewood.org` or `gvamXXXX.siteground.biz`)
+   - **Username** (looks like `u123-abcdefgh`)
+   - **Port** (should be `18765`)
+
+### 3. Test the connection from your computer
+
+```bash
+ssh -i ~/.ssh/ccr_deploy -p 18765 USERNAME@HOSTNAME
+ls www
+```
+
+You should see your domain folder. Confirm the site path:
+
+```bash
+ls www/christchurchridgewood.org/public_html
+exit
+```
+
+If you see `index.php`, `clergy.php` and friends, the path is right. (If the folder name differs, use whatever `ls www` showed.)
+
+### 4. Add the secrets to GitHub
+
+GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**. Add these:
+
+| Name | Value |
+|---|---|
+| `SITEGROUND_HOST` | Hostname from step 2 |
+| `SITEGROUND_USER` | Username from step 2 |
+| `SITEGROUND_PATH` | `www/christchurchridgewood.org/public_html` (no trailing slash) |
+| `SITEGROUND_SSH_KEY` | Entire contents of `~/.ssh/ccr_deploy`, including the `-----BEGIN` and `-----END` lines (`cat ~/.ssh/ccr_deploy \| pbcopy`) |
+| `SITEGROUND_PORT` | *Optional.* Only if SiteGround shows something other than `18765`. |
+
+### 5. Do a preview run (important)
+
+The server may have files that drifted from the repo over the years (edits made in File Manager, for example). Check before the first real upload.
+
+1. GitHub → **Actions → Deploy to SiteGround → Run workflow** (branch `main`, leave **Preview only** ticked).
+2. Open the finished run and look at the **Summary**. It lists every file that would be uploaded:
+   - `<f+++++++++` = new file the server doesn't have
+   - `<fc.......` = file that differs from the server copy
+3. Anything surprising in the list? That means the server copy is different from the repo. Download it from SiteGround, compare, and commit whichever version is right **before** the first live deploy.
+
+### 6. First live deploy
+
+Run the workflow again with **Preview only** unticked, or just merge the next PR. Check the site afterward, and peek in `deploy-backups/` to see what was replaced.
+
+### 7. Optional: require a click before each deploy
+
+GitHub → **Settings → Environments → production → Required reviewers → add yourself**. Each deploy then waits for you to press **Approve** in the Actions tab. Handy while you're getting comfortable; easy to remove later.
+
+---
+
+## Troubleshooting
+
+- **"SiteGround secrets are not set yet"** — one of the four required secrets is missing or misspelled.
+- **"Could not reach … on the server"** — wrong host/user/port/path, or the public key isn't imported in Site Tools. Re-run step 3 from your computer to narrow it down.
+- **`Permission denied (publickey)`** — the private key in GitHub doesn't match the public key in SiteGround, or the key was pasted without its BEGIN/END lines.
+- **PHP check failed** — the log names the file and line. Fix it in a PR; nothing was deployed.
+- **Rolling back** — copy files from `www/christchurchridgewood.org/deploy-backups/<latest>/` back into `public_html` with File Manager, or revert the commit on GitHub and let the next deploy push the old version.
+
+## Changing what's skipped
+
+Edit `.github/deploy-exclude.txt`. One pattern per line; a leading `/` means "only at the site root".
