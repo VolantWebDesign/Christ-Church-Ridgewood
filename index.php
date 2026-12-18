@@ -342,9 +342,7 @@
 		<!-- Juicer -->
 		<div class="row">
 			<div class="container">
-				<script src="//assets.juicer.io/embed.js" type="text/javascript"></script>
-				<link href="//assets.juicer.io/embed.css" media="all" rel="stylesheet" type="text/css" />
-				<ul class="juicer-feed" data-feed-id="christridgewood" data-per="15"><h1 class="referral"><a href="https://www.juicer.io">Powered by Juicer</a></h1></ul>
+				<script type="text/javascript" src="https://www.juicer.io/embed/christridgewood/embed-code.js" async defer></script>
 			</div>
 		</div>
 
