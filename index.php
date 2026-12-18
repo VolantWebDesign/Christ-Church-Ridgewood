@@ -238,6 +238,9 @@
 			</div>
 		</div>
 	
+		<!-- Christmas 2026 -->
+		<?php include "components/christmas_schedule.php"; ?>
+
 		<!-- Stewardship Component -->
 		<?php include "components/stewardship.php"; ?>
 
