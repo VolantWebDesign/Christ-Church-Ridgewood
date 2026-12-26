@@ -3,11 +3,12 @@
 # LIVE:  Change to /404.php if site is at the root of the domain
 ErrorDocument 404 /404.php
 
-# Keep SiteGround's Dynamic Cache from holding pages, so updates show right after
-# a deploy without a manual flush. Images, CSS and scripts are not affected.
+# Let SiteGround's Dynamic Cache keep pages for 5 minutes instead of its default
+# 12 hours, so updates show soon after a deploy without a manual flush.
+# Images, CSS and scripts are not affected.
 <FilesMatch "\.php$">
     <IfModule mod_headers.c>
-        Header set Cache-Control "no-cache"
+        Header set Cache-Control "max-age=300"
     </IfModule>
 </FilesMatch>
 

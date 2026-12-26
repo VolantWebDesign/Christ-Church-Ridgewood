@@ -123,7 +123,7 @@ jobs:
             echo '```'
             echo "${headers:-No response}"
             echo '```'
-            echo "Expected: cache-control: no-cache (SiteGround serves a fresh page every time)."
+            echo "Expected: cache-control: max-age=300 (cached copies are replaced after 5 minutes)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove SSH key
