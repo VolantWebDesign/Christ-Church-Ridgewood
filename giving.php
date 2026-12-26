@@ -92,13 +92,10 @@
                            <div id="annual-meeting-headline">
 											<br>
 											<br>
-											<img src="images/Stewardship/rooted_in_abundance_2023.png" alt="Church Annual Campaign" title="Church Annual Campaign" class="img-fluid">
-											<br>
-											<br>
 												<h3>
-												2026 Stewardship Campaign
+												2027 Stewardship Campaign
 												<br>
-												"Rooted in Abundance"
+												"Together We Thrive"
 												</h3>
 										</div>
 							</div>
