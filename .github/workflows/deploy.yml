@@ -103,11 +103,11 @@ jobs:
             flags="$flags --backup --backup-dir=../deploy-backups/$stamp"
           fi
           rsync $flags -e "ssh -i $HOME/.ssh/siteground -p $SG_PORT -o BatchMode=yes" \
-            ./ "$SG_USER@$SG_HOST:$SG_PATH/" | tee rsync.log
+            ./ "$SG_USER@$SG_HOST:$SG_PATH/" | tee "$RUNNER_TEMP/rsync.log"
           {
             echo "### SiteGround deploy ($([ "$DRY_RUN" = "true" ] && echo preview || echo live))"
             echo '```'
-            grep -E '^[<>c]f' rsync.log | head -200 || echo "No file changes."
+            grep -E '^[<>c]f' "$RUNNER_TEMP/rsync.log" || echo "No file changes."
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

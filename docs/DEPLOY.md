@@ -20,7 +20,7 @@ Safety rails:
 
 - **Only changed files are sent** (compared by content, not date).
 - **Nothing on the server is ever deleted.** Files that exist only on SiteGround stay put.
-- **Server-only files are never touched:** `connect.php`, `admin/connect.php` and `php.ini`. The live server keeps its own copies. The full skip list is in `.github/deploy-exclude.txt` (also PSDs, `optimize_images.py`, `docs/`, etc.).
+- **Some files are never uploaded:** settings files (`connect.php`, `php.ini`), the old `admin/` pages, source files, and a few PDFs such as `documents/insert.pdf` and `documents/bulletin.pdf` whose live copies are newer than the repo's. The full list is in `.github/deploy-exclude.txt`. A file on that list won't update when you merge a change to it.
 - **Every overwritten file is backed up** to `www/christchurchridgewood.org/deploy-backups/<date>-<commit>/`, next to `public_html` and not visible on the web. To undo a deploy, copy those files back with File Manager.
 
 ---
