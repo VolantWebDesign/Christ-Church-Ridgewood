@@ -1,8 +1,8 @@
 # Automatic deploys to SiteGround
 
-**What this does:** every time a pull request is merged into `main`, GitHub checks the PHP for syntax errors and then copies the changed files to SiteGround over SSH. No more FileZilla. Think of it as a courier who only carries the boxes that actually changed, and who keeps a copy of anything they replace.
+**What this does:** once switched on, every time a pull request is merged into `main`, GitHub checks the PHP for syntax errors and then copies the changed files to SiteGround over SSH. No more FileZilla. Think of it as a courier who only carries the boxes that actually changed, and who keeps a copy of anything they replace.
 
-Until you finish the steps below, the workflow runs the PHP check and then stops with a "secrets are not set yet" warning. Nothing is uploaded.
+Until you finish the steps below, merges only run the PHP check. Automatic deploys stay off until step 7, so nothing goes live before you have reviewed a preview.
 
 **Time needed:** about 30 minutes.
 
@@ -13,19 +13,23 @@ Until you finish the steps below, the workflow runs the PHP check and then stops
 | Event | What happens |
 |---|---|
 | Pull request opened or updated | PHP syntax check only. Nothing is deployed. |
-| Merge or push to `main` | PHP check, then a live deploy of changed files. |
+| Merge or push to `main` | PHP check, then a live deploy of changed files **if `DEPLOY_ENABLED` is `true`** (step 7). |
 | **Actions → Deploy to SiteGround → Run workflow** | Manual run. "Preview only" is ticked by default, so it lists what *would* change and uploads nothing. Untick it to deploy for real. |
 
 Safety rails:
 
 - **Only changed files are sent** (compared by content, not date).
 - **Nothing on the server is ever deleted.** Files that exist only on SiteGround stay put.
-- **Server-only files are never touched:** `connect.php`, `admin/connect.php` and `php.ini`. The repo versions hold local test settings; the live server keeps its own. The full skip list is in `.github/deploy-exclude.txt` (also PSDs, `optimize_images.py`, `docs/`, etc.).
+- **Server-only files are never touched:** `connect.php`, `admin/connect.php` and `php.ini`. The live server keeps its own copies. The full skip list is in `.github/deploy-exclude.txt` (also PSDs, `optimize_images.py`, `docs/`, etc.).
 - **Every overwritten file is backed up** to `www/christchurchridgewood.org/deploy-backups/<date>-<commit>/`, next to `public_html` and not visible on the web. To undo a deploy, copy those files back with File Manager.
 
 ---
 
-## Weekend setup checklist
+## Setup checklist
+
+### 0. Merge the pull request that adds this workflow
+
+GitHub only shows the **Run workflow** button once the workflow is on `main`. Merging it uploads nothing, because automatic deploys are still off.
 
 ### 1. Make a deploy key on your computer
 
@@ -89,9 +93,13 @@ The server may have files that drifted from the repo over the years (edits made 
 
 ### 6. First live deploy
 
-Run the workflow again with **Preview only** unticked, or just merge the next PR. Check the site afterward, and peek in `deploy-backups/` to see what was replaced.
+Run the workflow again with **Preview only** unticked, on branch `main`. Check the site afterward, and peek in `deploy-backups/` to see what was replaced.
 
-### 7. Optional: require a click before each deploy
+### 7. Turn on automatic deploys
+
+GitHub → **Settings → Secrets and variables → Actions → Variables tab → New repository variable**. Name: `DEPLOY_ENABLED`. Value: `true`. From now on, every merge to `main` deploys. To pause deploys, change it to `false`.
+
+### 8. Optional: require a click before each deploy
 
 GitHub → **Settings → Environments → production → Required reviewers → add yourself**. Each deploy then waits for you to press **Approve** in the Actions tab. Handy while you're getting comfortable; easy to remove later.
 
@@ -100,6 +108,8 @@ GitHub → **Settings → Environments → production → Required reviewers →
 ## Troubleshooting
 
 - **"SiteGround secrets are not set yet"** — one of the four required secrets is missing or misspelled.
+- **Merged, but nothing deployed** — `DEPLOY_ENABLED` isn't `true` (step 7).
+- **"rsync is not available on the server"** — this SiteGround plan doesn't offer rsync, so the upload step needs to switch to SFTP.
 - **"Could not reach … on the server"** — wrong host/user/port/path, or the public key isn't imported in Site Tools. Re-run step 3 from your computer to narrow it down.
 - **`Permission denied (publickey)`** — the private key in GitHub doesn't match the public key in SiteGround, or the key was pasted without its BEGIN/END lines.
 - **PHP check failed** — the log names the file and line. Fix it in a PR; nothing was deployed.

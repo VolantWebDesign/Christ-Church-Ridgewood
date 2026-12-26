@@ -1,7 +1,8 @@
 name: Deploy to SiteGround
 
-# Runs on every merge/push to main, and on demand from the Actions tab.
-# Nothing is uploaded until the SITEGROUND_* secrets exist (see docs/DEPLOY.md).
+# Manual runs: from the Actions tab (preview only by default).
+# Automatic runs on push/merge to main: only when the repository variable
+# DEPLOY_ENABLED is "true". Both need the SITEGROUND_* secrets (docs/DEPLOY.md).
 on:
   push:
     branches: [main]
@@ -42,8 +43,12 @@ jobs:
   deploy:
     name: Upload to SiteGround
     needs: lint
-    # Pull requests only get the lint check; deploys come from main.
-    if: github.event_name != 'pull_request'
+    # Deploys only ever come from main. Pushes also need DEPLOY_ENABLED, so
+    # adding the secrets can't trigger a live upload before a preview is reviewed.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'))
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -77,10 +82,14 @@ jobs:
           ssh -i ~/.ssh/siteground -p "$SG_PORT" -o BatchMode=yes "$SG_USER@$SG_HOST" \
             "test -d \"$SG_PATH\" && echo 'Connected, site folder found.'" \
             || { echo "::error::Could not reach $SG_PATH on the server. Check the secrets."; exit 1; }
+          ssh -i ~/.ssh/siteground -p "$SG_PORT" -o BatchMode=yes "$SG_USER@$SG_HOST" "command -v rsync" \
+            || { echo "::error::rsync is not available on the server, so this workflow can't upload."; exit 1; }
 
       - name: Sync files with rsync
         if: steps.gate.outputs.ready == 'true'
         run: |
+          # Without pipefail, "rsync | tee" would report success on a failed upload.
+          set -o pipefail
           # --checksum: only files whose content changed are sent.
           # No --delete: files on the server that aren't in the repo are left alone.
           # --backup: anything overwritten is copied to www/<domain>/deploy-backups/<date>-<commit>/

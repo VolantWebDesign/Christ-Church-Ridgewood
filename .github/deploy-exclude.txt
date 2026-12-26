@@ -8,8 +8,8 @@
 .vscode/
 .DS_Store
 
-# Server-only settings. The live server has its own copies with the real
-# database password and PHP settings; never overwrite them from the repo.
+# Server-only settings. The live server has its own copies;
+# never overwrite them from the repo.
 /connect.php
 /admin/connect.php
 /php.ini
