@@ -8,11 +8,16 @@
 .vscode/
 .DS_Store
 
-# Server-only settings. The live server has its own copies;
-# never overwrite them from the repo.
+# Settings files. The live site has its own php.ini and no connect.php,
+# so neither should be uploaded from the repo.
 /connect.php
-/admin/connect.php
 /php.ini
+
+# Old admin login: not on the live site, and not safe to publish as it stands.
+/admin/
+
+# Unused mail handler, not on the live site: it sends an email on every visit.
+/send_form_email.php
 
 # Design sources, tools and notes that don't belong on the web
 /PSDs/
@@ -23,3 +28,19 @@
 /Archive code
 /docs/
 /README.md
+
+# Leftovers and source files that were never on the live site
+/favicon-16x16.png alias
+/index.orig.php
+/ministries_old.php
+/images/Ministries/Dinner on April 13, 2024*
+*.tiff
+*.pages
+
+# The live copies of these are newer than the repo's (or can't be told apart).
+# To update one through GitHub, commit the right version and delete its line.
+/documents/bulletin.pdf
+/documents/celtic.pdf
+/documents/christmasinsert.pdf
+/documents/insert.pdf
+/documents/Bach_tour_2020/Final Bach Tour 2020 .pdf
