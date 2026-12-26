@@ -1,3 +1,8 @@
+<?php
+// Keep SiteGround's Dynamic Cache from holding this page (up to 12 hours), so
+// deploys and date-based changes show right away. Must stay above all HTML.
+header('Cache-Control: no-cache');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
