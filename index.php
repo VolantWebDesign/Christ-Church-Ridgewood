@@ -50,6 +50,9 @@
 <body>
 	<?php
 	$thekeys=time();
+	// One combined service on Sunday, December 27, 2026. The regular
+	// schedule comes back by itself at midnight, New York time.
+	$lessonsAndCarols = new DateTime('now', new DateTimeZone('America/New_York')) < new DateTime('2026-12-28', new DateTimeZone('America/New_York'));
 	include "navigation.php";
 	?>
 
@@ -145,22 +148,37 @@
 										<div class="carousel-item active">
 											<img class="d-block w-100" src="images/congregation_930_2025.jpg" alt="Christ Church 9AM congregation">
 											<div class="carousel-caption d-none d-md-block">
+												<?php if ($lessonsAndCarols): ?>
+												<h5>Join Us December 27 at 10:00AM</h5>
+												<p>One combined service: Christmas Lessons &amp; Carols</p>
+												<?php else: ?>
 												<h5>Join Us at 9:30AM</h5>
 												<p>A 30-minute service for children and young families</p>
+												<?php endif; ?>
 											</div>
 										</div>
 										<div class="carousel-item">
 											<img class="d-block w-100" src="images/congregation_1030_2025.jpg" alt="Christ Church 10AM congregation">
 											<div class="carousel-caption d-none d-md-block">
+												<?php if ($lessonsAndCarols): ?>
+												<h5>Join Us December 27 at 10:00AM</h5>
+												<p>One combined service: Christmas Lessons &amp; Carols</p>
+												<?php else: ?>
 												<h5>Join Us at 10:30AM</h5>
 												<p>Our largest service, with organ and full choir</p>
+												<?php endif; ?>
 											</div>
 										</div>
 										<div class="carousel-item">
 											<img class="d-block w-100" src="images/congregation_830_2025.JPG" alt="Christ Church 8AM congregation">
 											<div class="carousel-caption d-none d-md-block">
+												<?php if ($lessonsAndCarols): ?>
+												<h5>Join Us December 27 at 10:00AM</h5>
+												<p>One combined service: Christmas Lessons &amp; Carols</p>
+												<?php else: ?>
 												<h5>Join Us at 8:00AM</h5>
 												<p>An intimate service for early risers</p>
+												<?php endif; ?>
 											</div>
 										</div>
 									</div>
@@ -199,8 +217,13 @@
 							<div class="col-md-6">
 								<!-- Sunday worship schedule -->
 								<?php
-								require_once 'components/worship-schedules/regular.php';
-								$schedule = new RegularSchedule();
+								if ($lessonsAndCarols) {
+									require_once 'components/worship-schedules/special/lessons-and-carols.php';
+									$schedule = new LessonsAndCarolsSchedule();
+								} else {
+									require_once 'components/worship-schedules/regular.php';
+									$schedule = new RegularSchedule();
+								}
                                 $schedule->render();
 								?>
 							</div>
@@ -238,8 +261,8 @@
 			</div>
 		</div>
 	
-		<!-- Christmas 2026 -->
-		<?php include "components/christmas_schedule.php"; ?>
+		<!-- Christmas 2026 (off since December 26) -->
+		<?php // include "components/christmas_schedule.php"; ?>
 
 		<!-- Stewardship Component -->
 		<?php include "components/stewardship.php"; ?>
