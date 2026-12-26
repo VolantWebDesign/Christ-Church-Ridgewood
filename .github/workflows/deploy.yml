@@ -111,6 +111,21 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Informational only: a blocked or slow request never fails the deploy.
+      - name: Report how the live homepage is cached
+        if: steps.gate.outputs.ready == 'true' && env.DRY_RUN != 'true'
+        continue-on-error: true
+        run: |
+          headers="$(curl -sS -m 30 -o /dev/null -D - https://www.christchurchridgewood.org/ | grep -iE '^(HTTP/|cache-control|x-proxy-cache|location)' || true)"
+          echo "$headers"
+          {
+            echo "### Live homepage response"
+            echo '```'
+            echo "${headers:-No response}"
+            echo '```'
+            echo "Expected: cache-control: max-age=300 (cached copies are replaced after 5 minutes)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Remove SSH key
         if: always()
         run: rm -f ~/.ssh/siteground

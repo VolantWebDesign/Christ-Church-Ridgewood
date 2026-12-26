@@ -23,6 +23,8 @@ Safety rails:
 - **Some files are never uploaded:** settings files (`connect.php`, `php.ini`), the old `admin/` pages, source files, and a few PDFs such as `documents/insert.pdf` and `documents/bulletin.pdf` whose live copies are newer than the repo's. The full list is in `.github/deploy-exclude.txt`. A file on that list won't update when you merge a change to it.
 - **Every overwritten file is backed up** to `www/christchurchridgewood.org/deploy-backups/<date>-<commit>/`, next to `public_html` and not visible on the web. To undo a deploy, copy those files back with File Manager.
 
+**No cache flush needed.** Pages are sent with `Cache-Control: max-age=300` (set in `.htaccess`, and in `index.php` for the homepage), so SiteGround's Dynamic Cache replaces its copies after 5 minutes instead of the default 12 hours. Allow about 10 minutes for a change to show, since your browser can keep its own copy too. Each live run's summary shows the header the homepage returned.
+
 ---
 
 ## Setup checklist
@@ -112,6 +114,7 @@ GitHub → **Settings → Environments → production → Required reviewers →
 - **"rsync is not available on the server"** — this SiteGround plan doesn't offer rsync, so the upload step needs to switch to SFTP.
 - **"Could not reach … on the server"** — wrong host/user/port/path, or the public key isn't imported in Site Tools. Re-run step 3 from your computer to narrow it down.
 - **`Permission denied (publickey)`** — the private key in GitHub doesn't match the public key in SiteGround, or the key was pasted without its BEGIN/END lines.
+- **Deployed, but the site looks old** — wait 10 minutes, then open the page in a private window. If it's still old, flush it once in Site Tools → **Speed → Caching → Dynamic Cache**, and check the run summary for `cache-control: max-age=300`.
 - **PHP check failed** — the log names the file and line. Fix it in a PR; nothing was deployed.
 - **Rolling back** — copy files from `www/christchurchridgewood.org/deploy-backups/<latest>/` back into `public_html` with File Manager, or revert the commit on GitHub and let the next deploy push the old version.
 
