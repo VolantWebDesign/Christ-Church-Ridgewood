@@ -8,8 +8,8 @@
 .vscode/
 .DS_Store
 
-# Server-only settings. The live server has its own copies;
-# never overwrite them from the repo.
+# Settings files. The live site has its own php.ini and no connect.php,
+# so neither should be uploaded from the repo.
 /connect.php
 /php.ini
 
